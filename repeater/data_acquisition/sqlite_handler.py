@@ -2063,7 +2063,8 @@ class SQLiteHandler:
                     last_update = self._api_token_last_used_updates.get(token_id, 0.0)
                     if now - last_update >= self._api_token_last_used_interval_sec:
                         conn.execute(
-                            "UPDATE durable.api_tokens SET last_used = ? WHERE id = ?", (now, token_id)
+                            "UPDATE durable.api_tokens SET last_used = ? WHERE id = ?",
+                            (now, token_id),
                         )
                         conn.commit()
                         self._api_token_last_used_updates[token_id] = now
@@ -5107,9 +5108,7 @@ class SQLiteHandler:
                     found[pubkey.lower()] = {"name": name, "contact_type": contact_type}
                 missing = [k for k in keys if k not in found]
                 if missing:
-                    query = (
-                        "SELECT lower(hex(pubkey)), name FROM durable.companion_contacts WHERE name != ''"
-                    )
+                    query = "SELECT lower(hex(pubkey)), name FROM durable.companion_contacts WHERE name != ''"
                     query += f" AND lower(hex(pubkey)) IN ({','.join('?' * len(missing))})"
                     query += " ORDER BY lastmod DESC"
                     for pubkey, name in conn.execute(query, missing):
@@ -5368,7 +5367,8 @@ class SQLiteHandler:
         try:
             with self._connect() as conn:
                 conn.execute(
-                    "DELETE FROM durable.companion_contacts WHERE companion_hash = ?", (companion_hash,)
+                    "DELETE FROM durable.companion_contacts WHERE companion_hash = ?",
+                    (companion_hash,),
                 )
                 now = time.time()
                 # Batch insert all contacts at once instead of loop-based inserts
@@ -5666,7 +5666,8 @@ class SQLiteHandler:
         try:
             with self._connect() as conn:
                 conn.execute(
-                    "DELETE FROM durable.companion_channels WHERE companion_hash = ?", (companion_hash,)
+                    "DELETE FROM durable.companion_channels WHERE companion_hash = ?",
+                    (companion_hash,),
                 )
                 now = time.time()
                 # Batch insert all channels at once instead of loop-based inserts
